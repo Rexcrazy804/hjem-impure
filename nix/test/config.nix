@@ -21,6 +21,9 @@ in {
       enable = true;
       dotsDir = dots;
       dotsDirImpure = "/home/kokomi/dots";
+      excludedFiles = [
+        "kokomi/notkokomi.txt"
+      ];
     };
     xdg.config.files = {
       # this file should be relinked to dots/booru.toml
@@ -30,6 +33,10 @@ in {
       # this file should be made mutable
       "kokomi/kokomi.lua".text = ''
         print("everywhere I go, I see her face.")
+      '';
+      # this file should not be touched
+      "kokomi/notkokomi.txt".text = ''
+        this file is not worthy of kokomi
       '';
       # the symlink for this directory should be replaced with a normal directory
       "uwsm".source = ./dots/uwsm;
