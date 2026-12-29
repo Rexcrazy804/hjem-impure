@@ -108,6 +108,7 @@ in {
       default = null;
       description = "directory containing your dots";
     };
+
     dotsDirImpure = mkOption {
       type = str;
       default = "";
