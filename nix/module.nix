@@ -7,6 +7,7 @@
   inherit (lib) mkEnableOption mkIf mkOption literalExpression mkRenamedOptionModule;
   inherit (lib) map pipe filter hasPrefix removePrefix concatStringsSep;
   inherit (lib) assertMsg optional optionalString pathExists foldl attrValues;
+  inherit (lib) elem filterAttrs;
   inherit (lib.types) str listOf enum path nullOr;
 
   cfg = config.impure;
@@ -108,6 +109,7 @@ in {
       default = null;
       description = "directory containing your dots";
     };
+
     dotsDirImpure = mkOption {
       type = str;
       default = "";
@@ -134,7 +136,29 @@ in {
           hjem.users.''${userName}.xdg.data.files
         ]
       '';
-      apply = x: foldl (acc: curr: acc ++ (attrValues curr)) [] x;
+      apply = x: let
+        FilterExcludedFiles = files: pipe files [
+          (filterAttrs (fname: _: ! (elem fname cfg.excludedFiles)))
+          attrValues
+        ];
+      in foldl (acc: curr: acc ++ (FilterExcludedFiles curr)) [] x;
+    };
+
+    excludedFiles = mkOption {
+      type = listOf str;
+      default = [];
+      # NOTE
+      # If you have two paths .config/bob/rose.txt and .local/state/bob/rose.txt
+      # both those will be excluded with the current implementation.
+      # until someone actually has this problem I am not going to bother pondering over it.
+      # Please raise an issue if this is you.
+      description = "list of file paths to exclude";
+      example = literalExpression ''
+        [
+          "booru/config.toml"
+          "jj/config.toml"
+        ]
+      '';
     };
 
     # debugging only

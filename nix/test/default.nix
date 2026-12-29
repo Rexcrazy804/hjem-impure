@@ -34,6 +34,8 @@ testers.runNixOSTest {
     machine.succeed("[ $(realpath ~kokomi/.config/foot) == ~kokomi/dots/foot ]")
     # same thing as above but check one file deeper so that kokomi can be happy
     machine.succeed("[ $(realpath ~kokomi/.config/foot/foot.ini) == ~kokomi/dots/foot/foot.ini ]")
+    # ensure that notkokomi.txt is untouched.
+    machine.succeed("[ -L ~kokomi/.config/kokomi/notkokomi.txt ]")
 
     # my deslexic ass does not like the density of the comments above,
     # but my forgetfull ass will appreciate it later.
